@@ -1,0 +1,119 @@
+/* Design tokens. Override any of them in your own CSS (loaded after the
+   theme) to restyle the whole site, e.g. --wf-accent for the brand colour. */
+
+:root {
+  /* accent: links, active nav items, numbers, focus; red stays for errors */
+  --wf-accent: #4c8ac6;
+  --wf-accent-soft: rgba(76, 138, 198, 0.1);
+  /* solid step of the accent with white text on it (buttons) */
+  --wf-accent-3: #4c8ac6;
+  --wf-red: #c8323a;
+  --wf-red-soft: rgba(200, 50, 58, 0.08);
+  --wf-green: #15803d;
+  --wf-green-soft: rgba(21, 128, 61, 0.09);
+  --wf-gold: #b7862a;
+  --wf-gold-soft: rgba(183, 134, 42, 0.12);
+  --wf-night: #0c0c0e;
+  --wf-night-2: #18181b;
+  --wf-paper: var(--vp-c-bg-soft);
+  --wf-ink: #18181b;
+  --wf-ink-2: #71717a;
+  /* Lines are OPAQUE (the ink mixed into the page colour), so a line drawn
+     twice looks exactly like a line drawn once: blocks may overlap their
+     lines instead of having to meet pixel-exactly. --wf-line-2 is a fill. */
+  --wf-line: color-mix(in srgb, var(--wf-ink) 12%, var(--vp-c-bg));
+  --wf-line-2: rgba(24, 24, 27, 0.06);
+  --wf-card: var(--vp-c-bg);
+  --wf-mono: var(--vp-font-family-mono);
+
+  /* The frame. --wf-max is the outer width of the rails (rail to rail),
+     --wf-margin the least space outside each rail. */
+  --wf-max: 1120px;
+  --wf-margin: 16px;
+  --wf-pad: 32px;  /* padding inside the rails */
+  --wf-cell: 24px; /* cell padding */
+
+  /* Space outside each rail, in whole px. Every part of the frame (nav, page,
+     footer) places its rails with this one formula against the same full
+     width (100% there is the window without scrollbar), so all of them land
+     on the same pixel column; whole px also keep the rails off half pixels.
+     Use it only where 100% is that full width (margin/inset of a full-width
+     box). */
+  --wf-gutter: max(var(--wf-margin), (100% - var(--wf-max)) / 2);
+  /* outer width of the rails (rail to rail), where 100% is the full width */
+  --wf-rail: calc(100% - 2 * var(--wf-gutter));
+
+  /* Crosshairs ("+") mark where a rule meets a rail: an odd size, so the
+     arm through the middle has the same number of pixels on either side. */
+  --wf-hair: 1px;   /* width of every rail and rule */
+  --wf-cross: 11px;
+  --wf-cross-arm: calc((var(--wf-cross) - var(--wf-hair)) / 2);
+
+  /* Tailwind-style diagonal stripes, 11px apart horizontally (~7.8px
+     perpendicular). One untiled repeating gradient: a tiled one (11px tile)
+     leaves seams — stray dots and thin spots every 11px — whenever the
+     element sits at a sub-pixel offset. The period 11/√2 makes the
+     horizontal repeat a whole 11px, so all stripes share one pixel phase.
+     Edges are 1px-wide (horizontally) linear ramps instead of hard stops:
+     a ramp that wide puts the same amount of ink in every pixel row whatever
+     the phase, so stripes don't go thick/thin at 125 %/150 % scaling. */
+  --wf-hatch: repeating-linear-gradient(315deg,
+      transparent 0, var(--wf-line) 0.7071px 1.0607px,
+      transparent 1.7678px 7.7782px);
+}
+
+.dark {
+  /* a lighter step of the blue: readable on the dark page */
+  --wf-accent: #7aaee0;
+  --wf-accent-soft: rgba(122, 174, 224, 0.12);
+  --wf-red: #f26b72;
+  --wf-red-soft: rgba(242, 107, 114, 0.1);
+  --wf-green: #4ade80;
+  --wf-green-soft: rgba(74, 222, 128, 0.09);
+  --wf-gold: #e6b85c;
+  --wf-gold-soft: rgba(230, 184, 92, 0.12);
+  --wf-night: #0c0c0e;
+  --wf-night-2: #141417;
+  --wf-ink: #f4f4f5;
+  --wf-ink-2: #a1a1aa;
+  --wf-line: color-mix(in srgb, var(--wf-ink) 13%, var(--vp-c-bg));
+  --wf-line-2: rgba(244, 244, 245, 0.06);
+}
+
+/* Frame motion. Doc pages narrow the frame (doc.css); on navigating
+   between a doc page and a wide page the frame slides to its new width
+   instead of jumping. --wf-max itself switches at once, so the content is
+   laid out once at its new width. Only the persistent parts that draw the
+   frame (nav content, nav rails, nav bottom rule, page rails, footer) slide:
+   each animates its own copy, --wf-max-anim, and places itself with its own
+   --wf-gutter-anim (frame.css, "frame motion"). The copy is not inherited,
+   so a frame of the animation restyles those few boxes, not the whole page
+   (animating an inherited --wf-max on :root restyled every element on every
+   frame). */
+@property --wf-max-anim {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 1120px;
+}
+/* (registered and not inherited as well, or every element inside the
+   sliding boxes would be restyled on every frame) */
+@property --wf-gutter-anim {
+  syntax: '<length-percentage>';
+  inherits: false;
+  initial-value: 0px;
+}
+:root {
+  --wf-motion: --wf-max-anim 0.45s cubic-bezier(0.65, 0, 0.35, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --wf-motion: none; }
+}
+
+/* Smallest screens: no outer margin, the frame runs edge to edge. */
+@media (max-width: 640px) {
+  :root { --wf-margin: 0px; --wf-pad: 16px; --wf-cell: 16px; }
+}
+
+@supports (width: round(down, 1px, 1px)) {
+  :root { --wf-gutter: max(var(--wf-margin), round(down, (100% - var(--wf-max)) / 2, 1px)); }
+}

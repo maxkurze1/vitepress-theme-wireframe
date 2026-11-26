@@ -1,0 +1,249 @@
+/* ---------- the frame: rails, rules, edge lines ----------
+
+   How it is drawn, so that every line stays on its pixel at any window
+   width and display scaling (100 %, 125 %, 150 %, 200 %):
+
+   1. Every line is a real 1px border. Browsers snap a border to exactly one
+      device pixel. A 1px background box or gradient covers one OR two device
+      rows at 125 %/150 %, and border-image, clip-path and gradients each
+      round differently, which is how lines went missing, doubled up or
+      landed off by one.
+   2. Lines are opaque (--wf-line), so a line drawn twice looks like one.
+      Blocks may overlap or share a line instead of having to meet exactly.
+   3. The rails are an overlay box per frame part (page, nav, footer), each
+      placed with --wf-gutter (whole px, one formula). Nothing is positioned
+      by adding --wf-hair: a 1px border is only 0.8px wide at 125 % (one
+      device pixel), so "rail + 1px" lands next to the line.
+   4. Crosshairs are drawn by a box whose left and right edges are exactly
+      the rails' (its side borders are the vertical arms), positioned from
+      the rail positions, never from a box that starts off-screen.
+   5. Lines run on past the rails to the window edges as box-shadow copies
+      of a 0-high box with a 1px border (--wf-bleed): paint only, so nothing
+      scrolls sideways or gets clipped, and the copies sit on the same row. */
+
+:root {
+  /* the line colour, copied out to the window edges in steps of 600px (no
+     rail-to-rail box is narrower than that) up to 4800px on either side */
+  --wf-bleed:
+    -600px 0 var(--wf-line), 600px 0 var(--wf-line),
+    -1200px 0 var(--wf-line), 1200px 0 var(--wf-line),
+    -1800px 0 var(--wf-line), 1800px 0 var(--wf-line),
+    -2400px 0 var(--wf-line), 2400px 0 var(--wf-line),
+    -3000px 0 var(--wf-line), 3000px 0 var(--wf-line),
+    -3600px 0 var(--wf-line), 3600px 0 var(--wf-line),
+    -4200px 0 var(--wf-line), 4200px 0 var(--wf-line),
+    -4800px 0 var(--wf-line), 4800px 0 var(--wf-line);
+}
+
+/* ---------- page: content between two vertical rails ---------- */
+
+.wf-page {
+  position: relative;
+  margin-inline: var(--wf-gutter);
+  padding: 40px var(--wf-pad) 80px;
+  color: var(--wf-ink);
+}
+/* The rails: drawn over the content, so rail-to-rail blocks (bands,
+   tables, ...) run underneath them and there is never a gap between a
+   block and a rail. They belong to VPContent, which stays while the pages
+   inside it change, so they can slide with the rest of the frame (tokens.css,
+   "Frame motion"); .wf-page is a new box on every page. VPContent is the
+   full width, so --wf-gutter places them on the page's edges.
+   With a sidebar VPContent is not the full width: there the page draws its
+   own rails, which don't slide. */
+.VPContent:not(.has-sidebar) { position: relative; }
+.VPContent:not(.has-sidebar)::before,
+.VPContent.has-sidebar .wf-page::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-inline: var(--wf-hair) solid transparent;
+  pointer-events: none;
+}
+.VPContent:not(.has-sidebar)::before {
+  inset-inline: var(--wf-gutter-anim);
+}
+/* (always there, coloured only on railed pages: a box that came and went
+   between pages would start each page without a position to slide from) */
+.VPContent:not(.has-sidebar):has(.wf-page)::before,
+.VPContent.has-sidebar .wf-page::before { border-color: var(--wf-line); }
+
+@media (max-width: 640px) {
+  .wf-page { padding-top: 24px; padding-bottom: 60px; }
+  /* the rails would sit on the screen edges: none, and no crosshairs */
+  .VPContent::before,
+  .VPContent .wf-page::before { display: none; }
+}
+
+/* ---------- frame motion ----------
+   The persistent parts of the frame slide to a new width (tokens.css,
+   "Frame motion"): each animates its own --wf-max-anim and computes its own
+   --wf-gutter-anim from it, the same formula as --wf-gutter. (Defined on
+   :root, its var() would be resolved there, against :root's copy.) Use
+   --wf-gutter-anim only on these boxes, where 100% is the full width. */
+.VPContent:not(.has-sidebar)::before,
+.VPNavBar::after,
+.VPNavBar > .wrapper > .container,
+.VPNavBar .divider-line,
+.wf-footer-inner {
+  --wf-max-anim: var(--wf-max);
+  --wf-gutter-anim: max(var(--wf-margin), (100% - var(--wf-max-anim)) / 2);
+  transition: var(--wf-motion);
+}
+@supports (width: round(down, 1px, 1px)) {
+  .VPContent:not(.has-sidebar)::before,
+  .VPNavBar::after,
+  .VPNavBar > .wrapper > .container,
+  .VPNavBar .divider-line,
+  .wf-footer-inner {
+    --wf-gutter-anim: max(var(--wf-margin), round(down, (100% - var(--wf-max-anim)) / 2, 1px));
+  }
+}
+
+/* While the frame slides, the rules of the new page (already at their
+   final place) would show crosshairs off the moving rails: they are hidden
+   until the rails arrive (html.wf-sliding is set by the theme's
+   enhanceApp, index.ts). */
+.wf-sliding .wf-rule { border-top-color: var(--wf-line); }
+.wf-sliding .wf-rule::before { opacity: 0; transition: none; }
+.wf-rule { transition: border-top-color 0.2s; }
+.wf-rule::before { transition: opacity 0.2s; }
+
+/* ---------- page change ----------
+   The new page's content fades in (html.wf-entering, set by the theme's
+   enhanceApp, index.ts, when a page is swapped in). Only the content: the
+   rails (VPContent's), nav and footer stay and slide (frame motion). */
+@keyframes wf-page-enter { from { opacity: 0; } }
+.wf-entering .VPContent .wf-page { animation: wf-page-enter 0.3s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .wf-entering .VPContent .wf-page { animation: none; }
+}
+
+/* Railed pages fill the window, so the rails always run down to the footer
+   (VPContent already grows; pass that on down to .wf-page). */
+.VPContent:has(.wf-page),
+.VPContent:has(.wf-page) .VPPage,
+.VPContent:has(.wf-page) .VPPage div:has(.wf-page) {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+.VPContent .wf-page { flex-grow: 1; }
+
+/* ---------- rule: rail to rail, crosshairs, on to the window edges ----------
+   - The box spans from one arm left of the left rail to one arm right of
+     the right rail. It is 0 high, so its border-top is its only row: the
+     rule's row, in the crosshair colour.
+   - ::after covers the middle (between the two arms) in the line colour, so
+     the crosshair colour stays only on the horizontal arms.
+   - ::before is exactly as wide as the rails' outer edges and one crosshair
+     tall. Its side borders are the vertical arms, on the rails' own pixel
+     columns.
+   - box-shadow continues the line to the window edges.
+
+   The nav bar's bottom line on railed pages is VitePress's .divider-line
+   drawn the same way (geometry in nav.css), so all crosshairs on the site
+   come from this one construction. */
+.wf-rule,
+html:has(.wf-page) .VPNavBar .divider-line {
+  --x: var(--wf-cross-arm);
+  position: relative;
+  height: 0;
+  border-top: var(--wf-hair) solid var(--wf-ink-2);
+  box-shadow: var(--wf-bleed);
+}
+.wf-rule { margin-inline: calc(-1 * (var(--wf-pad) + var(--x))); }
+
+.wf-rule::before,
+.wf-rule::after,
+html:has(.wf-page) .VPNavBar .divider-line::before,
+html:has(.wf-page) .VPNavBar .divider-line::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+/* vertical arms */
+.wf-rule::before,
+html:has(.wf-page) .VPNavBar .divider-line::before {
+  z-index: 1;
+  left: var(--x);
+  right: var(--x);
+  top: calc(-1 * var(--x) - var(--wf-hair));
+  height: var(--wf-cross);
+  border-inline: var(--wf-hair) solid var(--wf-ink-2);
+}
+/* the line between the horizontal arms; `bottom: 0` with its own 1px
+   border-top puts it on exactly the box's border row */
+.wf-rule::after,
+html:has(.wf-page) .VPNavBar .divider-line::after {
+  bottom: 0;
+  left: calc(2 * var(--x) + var(--wf-hair));
+  right: calc(2 * var(--x) + var(--wf-hair));
+  height: 0;
+  border-top: var(--wf-hair) solid var(--wf-line);
+}
+
+/* No rails on the smallest screens: a plain line, window edge to edge. */
+@media (max-width: 640px) {
+  .wf-rule,
+  html:has(.wf-page) .VPNavBar .divider-line {
+    --x: 0px;
+    border-top-color: var(--wf-line);
+  }
+  .wf-rule::before,
+  .wf-rule::after,
+  html:has(.wf-page) .VPNavBar .divider-line::before,
+  html:has(.wf-page) .VPNavBar .divider-line::after { display: none; }
+}
+
+/* ---------- edge lines ----------
+   The top and bottom lines of every rail-to-rail block (bands, card grids,
+   tables; add .wf-edges to a block of your own) are the block's own
+   border-block. A 0-high box on each of those rows (`bottom: 100%` /
+   `top: 100%` with its own 1px border) carries the box-shadow copies on to
+   the window edges. A block that scrolls sideways would clip those copies:
+   tables only scroll on the smallest screens, where there is nothing
+   outside the rails. */
+.wf-edges,
+.wf-band,
+.wf-facts,
+.wf-table {
+  position: relative;
+  border-block: var(--wf-hair) solid var(--wf-line);
+}
+:is(.wf-edges, .wf-band, .wf-facts, .wf-table)::before,
+:is(.wf-edges, .wf-band, .wf-facts, .wf-table)::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: var(--wf-hair) solid var(--wf-line);
+  box-shadow: var(--wf-bleed);
+  pointer-events: none;
+}
+:is(.wf-edges, .wf-band, .wf-facts, .wf-table)::before { bottom: 100%; }
+:is(.wf-edges, .wf-band, .wf-facts, .wf-table)::after { top: 100%; }
+
+/* Blocks that touch share one line: directly under a rule or another
+   block, the line above is the one already there. */
+:is(.wf-rule, .wf-edges, .wf-band, .wf-facts, .wf-table)
+  + :is(.wf-edges, .wf-band, .wf-facts, .wf-table) { border-top-width: 0; }
+:is(.wf-rule, .wf-edges, .wf-band, .wf-facts, .wf-table)
+  + :is(.wf-edges, .wf-band, .wf-facts, .wf-table)::before { display: none; }
+:is(.wf-edges, .wf-band, .wf-facts, .wf-table):has(+ .wf-rule) { border-bottom-width: 0; }
+:is(.wf-edges, .wf-band, .wf-facts, .wf-table):has(+ .wf-rule)::after { display: none; }
+
+/* A section that runs edge to edge between the rails (no side padding). */
+.wf-bleed { margin-inline: calc(-1 * var(--wf-pad)); }
+
+.wf-section { padding-block: 40px; }
+.wf-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-bottom: 20px;
+}

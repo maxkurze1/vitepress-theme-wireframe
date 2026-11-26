@@ -1,0 +1,98 @@
+/* ---------- doc pages ----------
+   Plain markdown pages are wrapped in .wf-page.wf-doc by the markdown hook
+   of withWireframe() (config.js) and set like a printed sheet: the left
+   rail is the sheet's margin line, the frame holds only the text column
+   and the margin column (labels, notes) hangs outside it, left of the
+   rail. Every top-level h2 starts a numbered section, its number
+   right-aligned in the margin. No rules across the page.
+   The frame (nav, page, footer) is narrowed to the text: rail to rail is
+   exactly measure + padding. Where the window has no room for the margin
+   column left of the frame (below 1216px = measure + 2 * (margin + pad)),
+   the labels go above their headings. */
+
+:root:has(.wf-doc) {
+  --wf-doc-measure: 48rem; /* line length of the text column */
+  --wf-doc-margin: 12rem;  /* margin column, outside the left rail */
+  --wf-doc-half: 14px;     /* gap between a margin label and the rail */
+  --wf-max: calc(var(--wf-doc-measure) + 2 * var(--wf-pad));
+}
+.wf-doc {
+  counter-reset: wf-doc-section;
+  --wf-doc-gap: 56px;      /* space above a section heading */
+}
+/* (.wf-page.wf-doc: above VitePress's .vp-doc margins); a rule placed
+   by hand still runs rail to rail */
+.wf-page.wf-doc > :not(.wf-rule) { max-width: var(--wf-doc-measure); }
+
+/* the title in the same size as a .wf-hero's (home page), but closer
+   to the nav bar: a doc page is read, not landed on */
+.wf-page.wf-doc > :first-child { margin-top: 0; }
+.wf-doc > h1 {
+  font-size: clamp(2rem, 4.6vw, 3.3rem);
+  margin-bottom: 28px;
+}
+/* the intro between title and first section reads as the lead */
+.wf-doc > h1 ~ p:not(h2 ~ *) { color: var(--wf-ink-2); font-size: 1.05rem; }
+.wf-doc > :has(+ h2) { margin-bottom: 0; }
+
+.wf-doc > h2 {
+  position: relative;
+  counter-increment: wf-doc-section;
+  margin-bottom: 14px;
+  padding-top: var(--wf-doc-gap);
+}
+/* a label in the margin, on the heading's first line, right-aligned to
+   one gap left of the rail: the section number, 01, 02, ... */
+.wf-doc > h2::before {
+  content: counter(wf-doc-section, decimal-leading-zero);
+  position: absolute;
+  top: var(--wf-doc-gap);
+  right: calc(100% + var(--wf-pad) + var(--wf-doc-half));
+  width: calc(var(--wf-doc-margin) - var(--wf-doc-half));
+  text-align: right;
+  font-family: var(--wf-mono);
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: calc(1.5rem * 1.15);
+  letter-spacing: 0.08em;
+  color: var(--wf-accent);
+}
+/* VitePress's # anchor sits at the top of the padding box otherwise */
+.wf-doc > h2 .header-anchor { top: var(--wf-doc-gap); }
+.wf-doc > h2 + * { margin-top: 0; }
+
+/* no room for the margin column: the label goes above the heading */
+@media (max-width: 1215px) {
+  .wf-doc > h2::before {
+    position: static;
+    display: block;
+    width: auto;
+    margin-bottom: 6px;
+    text-align: left;
+    line-height: inherit;
+  }
+}
+@media (max-width: 640px) {
+  .wf-doc { --wf-doc-gap: 40px; }
+  .wf-doc > h2 .header-anchor { display: none; }
+}
+
+/* quiet links, as .wf-links (type.css) */
+.wf-doc p,
+.wf-doc li { color: var(--wf-ink); }
+.wf-doc a:not(.header-anchor) {
+  color: var(--wf-ink);
+  font-weight: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--wf-line);
+  text-underline-offset: 3px;
+  transition: color 0.15s, text-decoration-color 0.15s;
+}
+.wf-doc a:not(.header-anchor):hover { color: var(--wf-accent); text-decoration-color: currentColor; }
+.wf-doc .header-anchor { color: var(--wf-ink-2); }
+
+/* code blocks stay between the rails, also on phones */
+.wf-doc div[class*='language-'] {
+  margin-block: 16px;
+  background: var(--wf-line-2);
+}

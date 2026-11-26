@@ -1,0 +1,58 @@
+/* ---------- tables: rail to rail, rows split by hairlines ----------
+   Wrap a markdown table in <div class="wf-table">. Mono caps header, the
+   first column in mono accent (numbers), hatched row hover. */
+
+.wf-table {
+  margin: 0 calc(-1 * var(--wf-pad));
+  /* edge lines above and below: frame.css "Edge lines" */
+}
+.wf-table table {
+  display: table;
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+/* Smallest screens: the table keeps a usable width and scrolls sideways.
+   Only here: a scrolling block clips the edge lines' copies past the rails,
+   and here the rails are the screen edges. */
+@media (max-width: 640px) {
+  .wf-table {
+    overflow-x: auto;
+    /* no vertical scrolling: otherwise Firefox reserves a scrollbar gutter
+       on the right, and the rows stop short of the right edge */
+    overflow-y: hidden;
+  }
+  .wf-table table { min-width: 640px; }
+}
+.wf-table th,
+.wf-table td {
+  padding: 13px 16px;
+  text-align: left;
+  vertical-align: baseline;
+  border: none;
+  background: none;
+}
+.wf-table tr > :first-child { padding-left: var(--wf-pad); }
+.wf-table tr > :last-child { padding-right: var(--wf-pad); }
+.wf-table th {
+  font-family: var(--wf-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--wf-ink-2);
+  background: var(--wf-line-2);
+}
+.wf-table tbody tr { border-top: 1px solid var(--wf-line); transition: background 0.15s; }
+/* hatched hover; fixed attachment keeps the stripes continuous across the
+   cells of a row */
+.wf-table tbody tr:hover td { background: var(--wf-card) var(--wf-hatch) fixed; }
+/* number column */
+.wf-table td:first-child {
+  width: 4.5em;
+  font-family: var(--wf-mono);
+  font-size: 0.8rem;
+  color: var(--wf-accent);
+  white-space: nowrap;
+}

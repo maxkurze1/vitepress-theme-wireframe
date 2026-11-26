@@ -1,0 +1,116 @@
+/* ---------- bands: blocks integrated into the page frame ----------
+   A band runs from rail to rail. Its children are cells separated by single
+   hairlines (grid gap over a line-coloured background), and its top and
+   bottom lines extend to the viewport edges (see "Edge lines" in frame.css).
+   Panels inside a band lose their own border and become plain cells. */
+
+.wf-band {
+  position: relative;
+  display: grid;
+  gap: 1px;
+  margin: 0 calc(-1 * var(--wf-pad));
+  background: var(--wf-line);
+}
+
+.wf-band > * { min-width: 0; background: var(--wf-card); }
+.wf-band .wf-panel,
+.wf-band > .wf-cell,
+.wf-stack > .wf-cell {
+  border: none;
+  border-radius: 0;
+  background: var(--wf-card);
+  padding: var(--wf-cell);
+}
+
+/* a column of cells inside a band cell; the rest of the column stays blank */
+.wf-stack { display: flex; flex-direction: column; min-width: 0; background: var(--wf-card); }
+.wf-stack > * + * { border-top: 1px solid var(--wf-line) !important; }
+
+/* nested hairline grid (e.g. a row of options inside a cell) */
+.wf-tiles {
+  display: grid;
+  gap: 1px;
+  background: var(--wf-line);
+  border: 1px solid var(--wf-line);
+}
+.wf-tiles > * { background: var(--wf-card); border: none !important; border-radius: 0 !important; box-shadow: none !important; }
+
+/* section heading between two bands */
+.wf-page .wf-band + h2,
+.wf-page .wf-band + .wf-section-title { margin-top: 48px; }
+
+/* details used as a cell */
+.wf-band details > summary,
+.wf-stack details > summary { cursor: pointer; font-weight: 600; }
+
+/* nested hairline grid that is itself a band cell: transparent, so its gaps
+   show the band's own line-coloured background (one layer, not two) */
+.wf-band > .wf-split { background: transparent; display: grid; gap: 1px; }
+.wf-split > * { min-width: 0; background: var(--wf-card); }
+.wf-split > .wf-cell, .wf-split > .wf-panel { border: none; padding: var(--wf-cell); }
+
+/* status messages as full-width band cells */
+.wf-band > .wf-toast {
+  border: none;
+  border-left: 2px solid var(--wf-gold);
+  padding: 14px var(--wf-cell);
+  background: linear-gradient(var(--wf-gold-soft), var(--wf-gold-soft)), var(--wf-card);
+}
+.wf-band > .wf-toast.bad { border-left-color: var(--wf-red); background: linear-gradient(var(--wf-red-soft), var(--wf-red-soft)), var(--wf-card); }
+.wf-band > .wf-toast.good { border-left-color: var(--wf-green); background: linear-gradient(var(--wf-green-soft), var(--wf-green-soft)), var(--wf-card); }
+
+/* A band whose grid may leave empty slots (at the end: right / bottom):
+   instead of letting the line-coloured background show through gaps, each
+   cell draws its right and bottom border, so empty slots stay blank. The
+   last column's right border lies on the right rail and the last row's
+   bottom border is the band's bottom line (the band drops its own; its
+   edge-line box moves up onto that row, spanning any empty slots). */
+.wf-band.wf-loose { gap: 0; background: var(--wf-card); border-bottom-width: 0; }
+.wf-band.wf-loose::after { top: auto; bottom: 0; }
+.wf-band.wf-loose > * {
+  border-right: var(--wf-hair) solid var(--wf-line);
+  border-bottom: var(--wf-hair) solid var(--wf-line);
+}
+
+/* ---------- facts: a row of info cells sharing hairlines, rail to rail ---------- */
+
+.wf-facts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--wf-line);
+  margin: 0 calc(-1 * var(--wf-pad));
+}
+@media (max-width: 900px) { .wf-facts { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 520px) { .wf-facts { grid-template-columns: 1fr; } }
+.wf-facts > * {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 22px var(--wf-pad) 26px;
+  background: var(--wf-card);
+  min-width: 0;
+}
+.wf-facts .wf-label { margin-bottom: 14px; }
+.wf-facts strong { font-size: 1.02rem; font-weight: 600; letter-spacing: -0.01em; color: var(--wf-ink); }
+.wf-facts > * > a,
+.wf-facts > * > span:last-child {
+  font-family: var(--wf-mono);
+  font-size: 0.8rem;
+  color: var(--wf-ink-2);
+  overflow-wrap: anywhere;
+}
+/* a whole cell as a link: hatched hover and an arrow */
+.wf-facts a.wf-fact-link { text-decoration: none; color: var(--wf-ink); transition: background 0.15s; }
+.wf-facts a.wf-fact-link::after {
+  content: '→';
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  font-family: var(--wf-mono);
+  color: var(--wf-ink-2);
+  transition: transform 0.15s, color 0.15s;
+}
+.wf-facts a.wf-fact-link:hover { background: var(--wf-card) var(--wf-hatch); }
+.wf-facts a.wf-fact-link:hover::after { transform: translateX(4px); color: var(--wf-accent); }

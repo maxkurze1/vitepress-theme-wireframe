@@ -1,0 +1,61 @@
+/* ---------- footer (WfFooter.vue) ----------
+   A full-bleed rule with crosshairs, then one row of mono text between the
+   rails. */
+
+.wf-footer {
+  position: relative;
+  /* above the fixed desktop sidebar (25), below the mobile sidebar drawer (60) */
+  z-index: 26;
+  background: var(--vp-c-bg);
+  color: var(--wf-ink-2);
+  font-family: var(--wf-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  line-height: 1.7;
+}
+.wf-footer-inner {
+  position: relative;
+  margin-inline: var(--wf-gutter-anim);
+  padding: 0 var(--wf-pad);
+  /* slides with the frame (frame.css, "frame motion") */
+}
+/* the rails, drawn like the page's (frame.css) */
+.wf-footer-inner::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-inline: var(--wf-hair) solid var(--wf-line);
+  pointer-events: none;
+}
+/* smallest screens: no rails (matches .wf-page) */
+@media (max-width: 640px) {
+  .wf-footer-inner::before { display: none; }
+}
+.wf-footer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 32px;
+  padding-block: 22px 26px;
+}
+/* a name / logo on the left */
+.wf-footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--wf-ink);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.wf-footer a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--wf-line);
+  text-underline-offset: 3px;
+  transition: color 0.15s, text-decoration-color 0.15s;
+}
+.wf-footer a:hover { color: var(--wf-accent); text-decoration-color: currentColor; }
+.wf-footer-brand a { text-decoration: none; }

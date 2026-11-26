@@ -1,0 +1,76 @@
+/* ---------- primitives ---------- */
+
+.wf-panel {
+  min-width: 0;
+  background: var(--wf-card);
+  border: 1px solid var(--wf-line);
+  border-radius: 0;
+  padding: 18px;
+}
+
+.wf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--wf-line);
+  background: var(--wf-card);
+  color: var(--wf-ink);
+  border-radius: 0;
+  padding: 6px 14px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.wf-btn:hover:not(:disabled) { border-color: var(--wf-ink); }
+.wf-btn:active:not(:disabled) { transform: translateY(1px); }
+.wf-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.wf-btn.primary { background: var(--wf-ink); border-color: var(--wf-ink); color: var(--wf-card); }
+.wf-btn.primary:hover:not(:disabled) { background: var(--wf-accent); border-color: var(--wf-accent); color: #fff; }
+
+.wf-code {
+  font-family: var(--wf-mono);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  background: var(--wf-night);
+  color: #e4e4e7;
+  border: 1px solid var(--wf-line);
+  border-radius: 0;
+  padding: 12px 14px;
+  overflow-x: auto;
+  white-space: pre;
+  margin: 0;
+  max-width: 100%;
+}
+
+/* status message: gold by default, .bad / .good */
+.wf-toast {
+  border-radius: 0;
+  padding: 10px 14px;
+  font-size: 0.92rem;
+  background: var(--wf-gold-soft);
+  border: 1px solid var(--wf-line);
+  border-left: 2px solid var(--wf-gold);
+}
+.wf-toast.bad { background: var(--wf-red-soft); border-left-color: var(--wf-red); }
+.wf-toast.good { background: var(--wf-green-soft); border-left-color: var(--wf-green); }
+
+/* ---------- hero with a faint blueprint grid ---------- */
+
+.wf-hero {
+  position: relative;
+  padding-block: 48px 56px;
+}
+.wf-hero::before {
+  content: '';
+  position: absolute;
+  inset: -40px calc(-1 * var(--wf-pad)) 0;
+  background:
+    linear-gradient(var(--wf-line-2) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, var(--wf-line-2) 1px, transparent 1px) 0 0 / 40px 40px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 90% at 70% 0%, #000 30%, transparent 75%);
+  mask-image: radial-gradient(ellipse 70% 90% at 70% 0%, #000 30%, transparent 75%);
+  pointer-events: none;
+}
+.wf-hero > * { position: relative; }
+.wf-hero h1 { max-width: 16ch; }

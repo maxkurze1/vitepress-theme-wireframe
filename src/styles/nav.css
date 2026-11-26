@@ -1,0 +1,140 @@
+/* ---------- nav bar ---------- */
+
+:root { --vp-nav-bg-color: var(--vp-c-bg); }
+
+.VPNavBar,
+.VPNavBar .content-body {
+  background-color: var(--vp-nav-bg-color) !important;
+  transition: none !important;
+}
+.VPNavBar .divider-line {
+  background-color: var(--wf-line) !important;
+  /* (no colour transition; only the frame's slide, frame.css) */
+  transition: var(--wf-motion) !important;
+}
+/* The theme paints the divider's box black in dark mode; put it on the
+   page colour. */
+.VPNavBar .divider { background-color: var(--vp-c-bg) !important; }
+/* On railed pages the line is painted as a .wf-rule (frame.css), at the
+   rule's geometry: from one crosshair arm left of the left rail to one arm
+   right of the right rail, placed with the same --wf-gutter as the page.
+   Nothing else paints there: the divider and the line's own fill would
+   cover a second device row at 125 %/150 %. */
+html:has(.wf-page) .VPNavBar .divider {
+  height: 0;
+  background-color: transparent !important;
+}
+html:has(.wf-page) .VPNavBar .divider-line {
+  width: auto;
+  margin-inline: calc(var(--wf-gutter-anim) - var(--x));
+  background-color: transparent !important;
+}
+
+/* Small screens: VitePress lets the nav scroll away and, on pages without
+   sidebar or outline, slides in a local-nav bar that only says "Return to
+   top". Keep the nav pinned instead, drop that empty bar, and park the real
+   local nav (Menu / On this page) right below the nav. */
+@media (max-width: 959px) {
+  .VPNav.VPNav { position: sticky; top: var(--vp-layout-top-height, 0px); }
+  .VPLocalNav.VPLocalNav { top: calc(var(--vp-layout-top-height, 0px) + var(--vp-nav-height)); }
+  .VPLocalNav.fixed { display: none; }
+  /* With the mobile menu open, VitePress adds a border-bottom to the bar,
+     which the opaque content box half covers (the line then only shows at
+     the edges). Drop it and open the menu one hairline lower, so the nav's
+     own bottom line stays visible across the full width. */
+  .VPNavBar.screen-open { border-bottom: none !important; }
+  .VPNavScreen.VPNavScreen { top: calc(var(--vp-nav-height) + var(--vp-layout-top-height, 0px) + 1px); }
+}
+
+/* On railed pages the nav content sits between the rails and the rails run
+   on up through the nav. */
+@media (min-width: 641px) {
+  html:has(.wf-page) .VPNavBar .wrapper { padding: 0; }
+  html:has(.wf-page) .VPNavBar > .wrapper > .container {
+    max-width: none;
+    margin-inline: var(--wf-gutter-anim);
+    padding-inline: var(--wf-pad);
+  }
+  html:has(.wf-page) .VPNavBar .title { padding-left: 0; }
+  html:has(.wf-page) .VPNavBar .content-body { padding-right: 0; }
+  /* The rails run on up through the nav, down to its bottom line (the
+     crosshairs there are the .divider-line's, see above). Placed like the
+     page's: --wf-gutter in from either side of the full-width bar. */
+  html:has(.wf-page) .VPNavBar::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: var(--wf-gutter-anim);
+    right: var(--wf-gutter-anim);
+    height: var(--vp-nav-height);
+    pointer-events: none;
+    border-inline: var(--wf-hair) solid var(--wf-line);
+  }
+}
+/* Between that and the burger breakpoint (768px) the nav still has rails, so
+   they run on down through the open mobile menu as well, from the nav's
+   bottom line (lines are opaque, so the overlap is harmless). Fixed to the
+   viewport like the menu itself, so they stay put while the menu scrolls;
+   placed with the same --wf-gutter as the nav's. */
+@media (min-width: 641px) and (max-width: 767px) {
+  html:has(.wf-page) .VPNavScreen::before {
+    content: '';
+    position: fixed;
+    z-index: 1;
+    top: calc(var(--vp-nav-height) + var(--vp-layout-top-height, 0px));
+    bottom: 0;
+    left: var(--wf-gutter);
+    right: var(--wf-gutter);
+    pointer-events: none;
+    border-inline: var(--wf-hair) solid var(--wf-line);
+  }
+}
+/* Below that the nav has no rails: a plain full-width line, no crosshairs
+   (frame.css). */
+
+/* nav links: small mono caps, accent when active */
+.VPNavBarMenuLink,
+.VPNavBarMenuGroup .button,
+.VPNavBarMenuGroup .button .text,
+.VPNavScreenMenuLink,
+.VPNavScreenMenuGroup .button {
+  font-family: var(--wf-mono) !important;
+  font-size: 0.72rem !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.VPNavBarMenuLink.active,
+.VPNavBarMenuGroup.active .text { color: var(--wf-accent) !important; }
+.VPNavBarMenuLink:hover,
+.VPNavBarMenuGroup .button:hover { color: var(--wf-ink) !important; }
+
+/* The crosshairs' vertical arms over the nav's rails (z-index 1, painted
+   after them), the dropdowns over both. */
+html:has(.wf-page) .VPNavBar .divider-line::before { z-index: 2; }
+.VPNavBar .VPFlyout .menu { z-index: 3; }
+/* hang the dropdowns from the nav's bottom rule: their top border lies on the
+   divider line (VitePress opens them 12px up inside the bar). No gap opens
+   between button and menu, so hovering down into it keeps it open. */
+.VPNavBar .VPFlyout .menu { top: var(--vp-nav-height); }
+
+/* square dropdown and theme switch */
+.VPMenu,
+.VPNavBarMenuGroup .menu .VPMenu {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  border: 1px solid var(--wf-line) !important;
+  padding: 0 !important;
+}
+.VPMenuLink .link {
+  border-radius: 0 !important;
+  font-family: var(--wf-mono);
+  font-size: 0.78rem !important;
+}
+.VPSwitch,
+.VPSwitch .check { border-radius: 0 !important; }
+.VPSwitch { border-color: var(--wf-line) !important; }
+.VPSwitch .check { box-shadow: none !important; }
+.VPNavBarExtra .VPFlyout .button,
+.VPNavBarHamburger { border-radius: 0; }

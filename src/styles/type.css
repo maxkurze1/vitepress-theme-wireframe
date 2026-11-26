@@ -1,0 +1,67 @@
+/* ---------- typography ---------- */
+
+.wf-page h1,
+.wf-page h2,
+.wf-page h3 {
+  font-family: var(--vp-font-family-base);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: var(--wf-ink);
+  border: none;
+  padding: 0;
+}
+
+.wf-page h1 { font-size: clamp(2rem, 5vw, 3.2rem); margin: 0 0 12px; letter-spacing: -0.04em; }
+.wf-page h2 { font-size: 1.5rem; margin: 0 0 10px; }
+.wf-page h3 { font-size: 1.02rem; margin: 0 0 8px; letter-spacing: -0.01em; }
+.wf-page p { line-height: 1.65; margin: 0 0 12px; }
+
+/* mono caps: a kicker above a title ("// ..."), or a label */
+.wf-kicker,
+.wf-label {
+  font-family: var(--wf-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--wf-ink-2);
+  margin-bottom: 10px;
+}
+.wf-kicker::before { content: '// '; color: var(--wf-accent); }
+.wf-label { margin: 0; }
+.wf-label b { color: var(--wf-accent); font-weight: 500; }
+
+.wf-lead { color: var(--wf-ink-2); font-size: 1.05rem; max-width: 62ch; }
+
+.wf-back {
+  display: inline-block;
+  margin-bottom: 20px;
+  font-family: var(--wf-mono);
+  font-size: 0.78rem;
+  color: var(--wf-ink-2) !important;
+  text-decoration: none !important;
+}
+.wf-back:hover { color: var(--wf-accent) !important; }
+
+.wf-mono { font-family: var(--wf-mono); }
+
+/* Quiet links on a hand-written page (<div class="wf-page wf-links">): ink
+   with a hairline underline, accent on hover. Doc pages get the same
+   (doc.css). Kept low in the cascade so blocks (facts, tables) restyle
+   their own links. */
+.wf-links a {
+  color: var(--wf-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--wf-line);
+  text-underline-offset: 3px;
+  transition: color 0.15s, text-decoration-color 0.15s;
+}
+.wf-links a:hover { color: var(--wf-accent); text-decoration-color: currentColor; }
+.wf-links a.wf-label { text-decoration: none; color: var(--wf-ink-2); }
+.wf-links a.wf-label:hover { color: var(--wf-accent); }
+
+/* form controls: square, hairline */
+.wf-page input:not([type='checkbox']):not([type='radio']),
+.wf-page textarea,
+.wf-page select { border-radius: 0 !important; }

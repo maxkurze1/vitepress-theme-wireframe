@@ -1,0 +1,15 @@
+/* vitepress-theme-wireframe: a "wireframe" / blueprint look for VitePress.
+   Hairline rules, square corners, no shadows or gradients, monospace labels,
+   hatched fills. Colour is reserved for accents. Everything is prefixed
+   with wf- (classes) / --wf- (tokens). */
+
+@import './tokens.css';
+@import './vitepress.css';
+@import './frame.css';
+@import './type.css';
+@import './primitives.css';
+@import './band.css';
+@import './table.css';
+@import './nav.css';
+@import './footer.css';
+@import './doc.css';
