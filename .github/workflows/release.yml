@@ -63,6 +63,13 @@ jobs:
           BUMP="${{ github.event.inputs.bump || 'patch' }}"
           LATEST=$(git tag --list 'v*' --sort=-v:refname | head -n1)
           LATEST=${LATEST:-v0.0.0}
+          # Also consider what is already on npm (e.g. a version published
+          # by hand without a matching tag) and continue from the higher one.
+          NPM_LATEST=$(npm view "$(node -p "require('./package.json').name")" version 2>/dev/null || true)
+          if [ -n "$NPM_LATEST" ]; then
+            LATEST=$(printf '%s\n%s\n' "${LATEST#v}" "$NPM_LATEST" | sort -V | tail -n1)
+            LATEST="v$LATEST"
+          fi
           IFS=. read -r MA MI PA <<< "${LATEST#v}"
           case "$BUMP" in
             major) MA=$((MA + 1)); MI=0; PA=0 ;;
