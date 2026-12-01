@@ -11,7 +11,7 @@ Everything the theme adds is prefixed: classes `wf-*`, CSS variables `--wf-*`.
 ## Install
 
 ```sh
-pnpm add vitepress-theme-wireframe@git+ssh://git@gitlab.barkhauseninstitut.org:max.kurze/vitepress-theme-wireframe.git
+pnpm add vitepress-theme-wireframe
 # or, while working on the theme next to the site:
 pnpm add vitepress-theme-wireframe@link:../VitePressWireframe
 ```

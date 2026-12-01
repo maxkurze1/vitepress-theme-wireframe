@@ -1,10 +1,30 @@
 {
   "name": "vitepress-theme-wireframe",
-  "version": "0.1.0",
+  "version": "0.0.0",
   "description": "A \"wireframe\" / blueprint theme for VitePress: content between two hairline rails, rules with crosshairs, square corners, mono labels, hatched fills.",
-  "keywords": ["vitepress", "vitepress-theme", "theme", "wireframe"],
+  "license": "MIT",
+  "packageManager": "pnpm@10.33.2",
+  "keywords": [
+    "vitepress",
+    "vitepress-theme",
+    "theme",
+    "wireframe"
+  ],
+  "homepage": "https://github.com/maxkurze1/vitepress-theme-wireframe#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/maxkurze1/vitepress-theme-wireframe.git"
+  },
+  "bugs": {
+    "url": "https://github.com/maxkurze1/vitepress-theme-wireframe/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
-  "files": ["src"],
+  "files": [
+    "src"
+  ],
   "exports": {
     ".": "./src/index.ts",
     "./config": {
