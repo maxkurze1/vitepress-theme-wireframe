@@ -51,12 +51,13 @@ export default defineConfig(withWireframe({
 ```ts
 import { h } from 'vue'
 import DefaultTheme from 'vitepress/theme'
-import Wireframe, { WfFooter, WfSiteTitle } from 'vitepress-theme-wireframe'
+import Wireframe, { WfFooter, WfNotFound, WfSiteTitle } from 'vitepress-theme-wireframe'
 
 export default {
   extends: Wireframe,
   Layout: () => h(DefaultTheme.Layout, null, {
     'nav-bar-title-after': () => h(WfSiteTitle),
+    'not-found': () => h(WfNotFound),
     'layout-bottom': () => h(WfFooter, null, () => [
       h('span', { class: 'wf-footer-brand' }, 'ACME'),
       h('span', '© 2026 ACME'),
@@ -70,6 +71,7 @@ export default {
 | Component     | What it is |
 | ------------- | ---------- |
 | `WfSiteTitle` | Nav bar title: the site `description` while the page is at the very top, folding into the `title` (acronym) as soon as the reader scrolls. Capitalised words keep their initial. Below 1024px only the acronym. |
+| `WfNotFound`  | The 404 page in the frame (rails, nav aligned), with the texts of `themeConfig.notFound`. Slots: `#title`, default (below the title, replaces the quote), `#actions` (below the rule, replaces the link home). |
 | `WfFooter`    | Footer frame: a rule with crosshairs, then one row between the rails. The row is the default slot; a `.wf-footer-brand` span on the left reads as the site mark. |
 
 ## Page building blocks
@@ -123,8 +125,18 @@ a few rules (details in `src/styles/frame.css`):
   device pixel. No 1px background boxes, gradients, `border-image` or
   `clip-path`: those round differently at fractional scaling, so lines went
   missing, doubled up or landed a pixel off.
-- `--wf-line` is opaque, so overlapping lines look like one line. Blocks that
-  touch share a line (`.wf-rule + .wf-band` etc. drop the second one).
+- `--wf-line` is opaque, so a line drawn twice on the same pixels looks like
+  one line. Blocks that touch share a line (`.wf-rule + .wf-band` etc. drop
+  the second one). Nothing overlaps by a `-1px` margin to share one: below
+  100 % zoom a 1px border is widened to one device pixel but the margin is
+  not, and the two lines land side by side. The hairlines between band cells
+  are drawn once each: every cell draws its left edge and, as its `::before`,
+  the line right above its top edge (so a cell's `::before` is the theme's;
+  see `src/styles/band.css`). Rules paint above the content around them.
+  Known gap: a `.wf-loose` band directly followed by a `.wf-rule` shows a
+  double line between them (the cells' own bottom borders sit one row above
+  the rule's). Not handled yet; the comment on `.wf-loose` in
+  `src/styles/band.css` describes the cause and how to fix it.
 - The rails are one overlay box per frame part (page, nav, footer), each
   placed with `--wf-gutter`, a whole number of px from the same formula.
   Rail-to-rail blocks run underneath the rails, so there is no gap between a

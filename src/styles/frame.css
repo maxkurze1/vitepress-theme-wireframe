@@ -9,7 +9,11 @@
       round differently, which is how lines went missing, doubled up or
       landed off by one.
    2. Lines are opaque (--wf-line), so a line drawn twice looks like one.
-      Blocks may overlap or share a line instead of having to meet exactly.
+      Blocks may share a line: two boxes may draw it on the same pixels
+      when both are anchored to the same edge (a box edge, `bottom: 100%`,
+      ...). They must not overlap by a margin (-1px) to get there: below
+      100 % zoom a 1px border is widened to one device pixel (2px at 50 %)
+      but the margin is not, so the two lines end up side by side.
    3. The rails are an overlay box per frame part (page, nav, footer), each
       placed with --wf-gutter (whole px, one formula). Nothing is positioned
       by adding --wf-hair: a 1px border is only 0.8px wide at 125 % (one
@@ -153,7 +157,15 @@ html:has(.wf-page) .VPNavBar .divider-line {
   border-top: var(--wf-hair) solid var(--wf-ink-2);
   box-shadow: var(--wf-bleed);
 }
-.wf-rule { margin-inline: calc(-1 * (var(--wf-pad) + var(--x))); }
+/* Above the content around it: a block that draws on the rule's row (a
+   band's first row, its line above, band.css) or a positioned block right
+   under it, whose background can land on the rule's pixel row at
+   fractional offsets, would paint over the rule and its crosshairs' inner
+   arms (the dark border between the arms' ends). */
+.wf-rule {
+  z-index: 1;
+  margin-inline: calc(-1 * (var(--wf-pad) + var(--x)));
+}
 
 .wf-rule::before,
 .wf-rule::after,

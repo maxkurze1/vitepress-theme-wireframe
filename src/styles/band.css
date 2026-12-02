@@ -1,15 +1,41 @@
 /* ---------- bands: blocks integrated into the page frame ----------
    A band runs from rail to rail. Its children are cells separated by single
-   hairlines (grid gap over a line-coloured background), and its top and
-   bottom lines extend to the viewport edges (see "Edge lines" in frame.css).
-   Panels inside a band lose their own border and become plain cells. */
+   hairlines, and its top and bottom lines extend to the viewport edges (see
+   "Edge lines" in frame.css). Panels inside a band lose their own border
+   and become plain cells.
+
+   The hairlines between cells (here, in .wf-split, .wf-tiles and .wf-facts)
+   are real 1px borders (frame.css, point 1), not grid gaps over a
+   line-coloured background: a 1px gap falls between device pixels at some
+   widths and zoom levels (e.g. 1333px at 67 %) and its line is gone.
+
+   Each line is drawn by exactly one box, or by several on exactly the same
+   pixels, and nothing overlaps by a margin (frame.css, point 2): below
+   100 % zoom a 1px border is widened to one device pixel (2px at 50 %)
+   but a -1px margin is not, so neighbours overlapping by 1px would draw a
+   shared edge side by side, twice as thick. Every cell draws
+     - its left edge, as its own border-left: the first column's lies on
+       the left rail, as both start at the grid's left edge;
+     - the line above its top edge, as a ::before that sits right on top of
+       it (`bottom: 100%`): the first row's lies on the line above the grid,
+       which ends at the same edge (the grid's border-top, or the rule it
+       follows), and every other row's on the bottom pixels of the row
+       above. A cell's ::before is its own: a cell must not use ::before
+       for anything else.
+   The right and bottom edges are the right rail and the grid's own bottom
+   line. That works for any number of columns, as long as the grid has no
+   empty slots, which is what .wf-loose is for (below).
+
+   The ::before is as wide as the cell's padding box plus one hairline,
+   lined up on the cell's right edge (`right: 0`), so it also covers the
+   corner where the cell's left edge meets the line above: its own
+   border-left is that hairline, snapped like the cell's. */
 
 .wf-band {
   position: relative;
   display: grid;
-  gap: 1px;
   margin: 0 calc(-1 * var(--wf-pad));
-  background: var(--wf-line);
+  background: var(--wf-card);
 }
 
 .wf-band > * { min-width: 0; background: var(--wf-card); }
@@ -26,14 +52,22 @@
 .wf-stack { display: flex; flex-direction: column; min-width: 0; background: var(--wf-card); }
 .wf-stack > * + * { border-top: 1px solid var(--wf-line) !important; }
 
-/* nested hairline grid (e.g. a row of options inside a cell) */
+/* nested hairline grid (e.g. a row of options inside a cell): an outline
+   of its own, whose left edge its first column's tiles draw and whose top
+   edge their ::before lines lie on (the hairlines as in a band, above) */
 .wf-tiles {
   display: grid;
-  gap: 1px;
-  background: var(--wf-line);
-  border: 1px solid var(--wf-line);
+  background: var(--wf-card);
+  border: var(--wf-hair) solid var(--wf-line);
+  border-left-width: 0;
 }
-.wf-tiles > * { background: var(--wf-card); border: none !important; border-radius: 0 !important; box-shadow: none !important; }
+.wf-tiles > * {
+  background: var(--wf-card);
+  border: none !important;
+  border-left: var(--wf-hair) solid var(--wf-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
 
 /* section heading between two bands */
 .wf-page .wf-band + h2,
@@ -43,13 +77,14 @@
 .wf-band details > summary,
 .wf-stack details > summary { cursor: pointer; font-weight: 600; }
 
-/* nested hairline grid that is itself a band cell: transparent, so its gaps
-   show the band's own line-coloured background (one layer, not two) */
-.wf-band > .wf-split { background: transparent; display: grid; gap: 1px; }
+/* nested hairline grid that is itself a band cell: it draws no lines of its
+   own, its cells draw them as band cells (below), so its first column's
+   and first row's lines are where its own would be */
+.wf-band > .wf-split { display: grid; }
 .wf-split > * { min-width: 0; background: var(--wf-card); }
 .wf-split > .wf-cell, .wf-split > .wf-panel { border: none; padding: var(--wf-cell); }
 
-/* status messages as full-width band cells */
+/* status messages as full-width band cells (their left edge in colour) */
 .wf-band > .wf-toast {
   border: none;
   border-left: 2px solid var(--wf-gold);
@@ -59,13 +94,53 @@
 .wf-band > .wf-toast.bad { border-left-color: var(--wf-red); background: linear-gradient(var(--wf-red-soft), var(--wf-red-soft)), var(--wf-card); }
 .wf-band > .wf-toast.good { border-left-color: var(--wf-green); background: linear-gradient(var(--wf-green-soft), var(--wf-green-soft)), var(--wf-card); }
 
+/* The hairlines (see the top of this file). After the resets above, which
+   take panels' own borders away with the same specificity. Toasts keep
+   their coloured left edge (they set border-left themselves, above). */
+.wf-band:not(.wf-loose) > :not(.wf-split),
+.wf-band:not(.wf-loose) > .wf-split > * {
+  position: relative;
+  border-left: var(--wf-hair) solid var(--wf-line);
+}
+.wf-band:not(.wf-loose) > .wf-toast { border-left: 2px solid var(--wf-gold); }
+.wf-band:not(.wf-loose) > .wf-toast.bad { border-left-color: var(--wf-red); }
+.wf-band:not(.wf-loose) > .wf-toast.good { border-left-color: var(--wf-green); }
+
+/* the line above each cell (see the top of this file) */
+.wf-band:not(.wf-loose) > :not(.wf-split)::before,
+.wf-band:not(.wf-loose) > .wf-split > *::before,
+.wf-tiles > *::before,
+.wf-facts > *::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  box-sizing: content-box;
+  width: 100%;
+  height: 0;
+  border: 0 solid var(--wf-line);
+  border-left-width: var(--wf-hair);
+  border-bottom-width: var(--wf-hair);
+  pointer-events: none;
+}
+.wf-tiles > * { position: relative; }
+
 /* A band whose grid may leave empty slots (at the end: right / bottom):
    instead of letting the line-coloured background show through gaps, each
    cell draws its right and bottom border, so empty slots stay blank. The
    last column's right border lies on the right rail and the last row's
    bottom border is the band's bottom line (the band drops its own; its
-   edge-line box moves up onto that row, spanning any empty slots). */
-.wf-band.wf-loose { gap: 0; background: var(--wf-card); border-bottom-width: 0; }
+   edge-line box moves up onto that row, spanning any empty slots).
+
+   Known gap: directly followed by a .wf-rule, the line under the last row
+   is drawn twice, side by side. frame.css drops the band's own bottom line
+   before a rule, but the cells' border-bottom stays, one row above the
+   rule's (not the same pixels, so not hidden by the opaque colour). No page
+   needs this yet. To fix: drop the bottom border of the last-row cells
+   before a rule (needs the column count, e.g. a --wf-cols the page sets
+   and :nth-last-child), or put something between the loose band and the
+   rule. */
+.wf-band.wf-loose { border-bottom-width: 0; }
 .wf-band.wf-loose::after { top: auto; bottom: 0; }
 .wf-band.wf-loose > * {
   border-right: var(--wf-hair) solid var(--wf-line);
@@ -74,12 +149,12 @@
 
 /* ---------- facts: a row of info cells sharing hairlines, rail to rail ---------- */
 
+/* (hairlines as in a band, see the top of this file) */
 .wf-facts {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 1px;
-  background: var(--wf-line);
   margin: 0 calc(-1 * var(--wf-pad));
+  background: var(--wf-card);
 }
 @media (max-width: 900px) { .wf-facts { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 520px) { .wf-facts { grid-template-columns: 1fr; } }
@@ -89,6 +164,7 @@
   align-content: start;
   gap: 4px;
   padding: 22px var(--wf-pad) 26px;
+  border-left: var(--wf-hair) solid var(--wf-line);
   background: var(--wf-card);
   min-width: 0;
 }
@@ -114,3 +190,13 @@
 }
 .wf-facts a.wf-fact-link:hover { background: var(--wf-card) var(--wf-hatch); }
 .wf-facts a.wf-fact-link:hover::after { transform: translateX(4px); color: var(--wf-accent); }
+
+/* Without rails (frame.css: up to 640px, the frame runs from screen edge
+   to screen edge) the first column's left edge goes off-screen with them,
+   one hairline past the screen edge, as the last column's right edge does
+   (in a loose band, the cells' own). (Last in this file: it overrides the
+   margins of .wf-band and .wf-facts above.) */
+@media (max-width: 640px) {
+  .wf-band:not(.wf-loose), .wf-facts { margin-left: calc(-1 * var(--wf-pad) - var(--wf-hair)); }
+  .wf-band.wf-loose { margin-right: calc(-1 * var(--wf-pad) - var(--wf-hair)); }
+}

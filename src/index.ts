@@ -11,8 +11,9 @@ import DefaultTheme from 'vitepress/theme'
 import './styles/index.css'
 import WfFooter from './components/WfFooter.vue'
 import WfSiteTitle from './components/WfSiteTitle.vue'
+import WfNotFound from './components/WfNotFound.vue'
 
-export { WfFooter, WfSiteTitle }
+export { WfFooter, WfSiteTitle, WfNotFound }
 
 export default {
   extends: DefaultTheme,
