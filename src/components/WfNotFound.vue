@@ -8,7 +8,7 @@
 // title, quote, linkText, linkLabel); slots replace them:
 //   #title    the heading
 //   default   below the heading (instead of the quote)
-//   #actions  below the rule (instead of the link home)
+//   #actions  below that (instead of the link home)
 import { computed } from 'vue'
 import { useData, withBase } from 'vitepress'
 
@@ -27,14 +27,13 @@ const home = computed(() => withBase(site.value.locales?.[localeIndex.value]?.li
           {{ nf.quote ?? "But if you don't change your direction, and if you keep looking, you may end up where you are heading." }}
         </p>
       </slot>
-    </section>
-    <div class="wf-rule"></div>
-    <section class="wf-section wf-notfound-actions">
-      <slot name="actions">
-        <a class="wf-btn" :href="home" :aria-label="nf.linkLabel ?? 'go to home'">
-          ← {{ nf.linkText ?? 'Take me home' }}
-        </a>
-      </slot>
+      <div class="wf-notfound-actions">
+        <slot name="actions">
+          <a class="wf-btn" :href="home" :aria-label="nf.linkLabel ?? 'go to home'">
+            ← {{ nf.linkText ?? 'Take me home' }}
+          </a>
+        </slot>
+      </div>
     </section>
   </div>
 </template>

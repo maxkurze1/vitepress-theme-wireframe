@@ -71,7 +71,7 @@ export default {
 | Component     | What it is |
 | ------------- | ---------- |
 | `WfSiteTitle` | Nav bar title: the site `description` while the page is at the very top, folding into the `title` (acronym) as soon as the reader scrolls. Capitalised words keep their initial. Below 1024px only the acronym. |
-| `WfNotFound`  | The 404 page in the frame (rails, nav aligned), with the texts of `themeConfig.notFound`. Slots: `#title`, default (below the title, replaces the quote), `#actions` (below the rule, replaces the link home). |
+| `WfNotFound`  | The 404 page in the frame (rails, nav aligned), with the texts of `themeConfig.notFound`. Slots: `#title`, default (below the title, replaces the quote), `#actions` (below that, replaces the link home). |
 | `WfFooter`    | Footer frame: a rule with crosshairs, then one row between the rails. The row is the default slot; a `.wf-footer-brand` span on the left reads as the site mark. |
 
 ## Page building blocks

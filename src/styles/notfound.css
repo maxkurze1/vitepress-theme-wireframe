@@ -1,5 +1,13 @@
 /* ---------- 404 page (WfNotFound.vue) ---------- */
 
 .wf-notfound .wf-hero h1 { max-width: 20ch; }
-.wf-notfound-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.wf-notfound-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
 .wf-notfound-actions .wf-btn { text-decoration: none; }
+/* the page fills the window (frame.css): the hero sits in the middle of
+   it, a little above centre, rather than right under the nav */
+.wf-notfound {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.wf-notfound > .wf-hero { margin-bottom: 6vh; }
