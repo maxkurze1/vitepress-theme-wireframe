@@ -114,6 +114,7 @@ A hand-written page (`layout: page`) opts in with `.wf-page`:
 | `.wf-table` | rail-to-rail table, hairline rows, hatched hover |
 | `.wf-band` | rail-to-rail grid of cells split by hairlines; `.wf-cell`, `.wf-panel`, `.wf-stack`, `.wf-split`, `.wf-tiles` inside; `.wf-loose` when the grid may leave empty slots |
 | `.wf-panel`, `.wf-btn` (`.primary`), `.wf-code`, `.wf-toast` (`.good`, `.bad`) | primitives |
+| `.wf-drop-panel` + `.wf-rule.wf-drop-rule`, `.wf-veil` | a panel hanging from the nav's bottom rule, rail to rail, closed by a rule with crosshairs; the page below the nav hatched out (`src/styles/drop.css`; the search box is one on wider screens) |
 
 ### How the frame is drawn
 

@@ -1,0 +1,275 @@
+/* ---------- search (themeConfig.search: provider 'local') ---------- */
+
+/* The button: with the other controls on the right of the nav, not in a
+   stretched box after the title. Small mono caps like the nav links, a
+   hairline box like .wf-btn: the word and the shortcut, no magnifier. */
+@media (min-width: 768px) {
+  .VPNavBar .VPNavBarSearch {
+    flex-grow: 0;
+    padding-left: 24px;
+    margin-right: 20px;
+  }
+  .VPNavBar .DocSearch-Button {
+    height: 32px;
+    gap: 10px;
+    padding: 0 10px;
+    border: var(--wf-hair) solid var(--wf-line);
+    border-radius: 0;
+    /* grey like the appearance switch next to it */
+    background: var(--vp-input-switch-bg-color);
+    transition: border-color 0.15s;
+  }
+  .VPNavBar .DocSearch-Button:hover {
+    border-color: var(--wf-ink);
+    background: var(--vp-input-switch-bg-color);
+  }
+  .VPNavBar .DocSearch-Button .DocSearch-Search-Icon {
+    /* (shown again where the nav is narrow, below) */
+    display: none;
+    top: 0;
+    margin-right: 6px;
+    width: 13px;
+    height: 13px;
+    color: var(--wf-ink-2);
+  }
+  .VPNavBar .DocSearch-Button .DocSearch-Button-Placeholder {
+    margin-top: 0;
+    padding: 0;
+    font-family: var(--wf-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--wf-ink-2);
+  }
+  .VPNavBar .DocSearch-Button:hover .DocSearch-Search-Icon,
+  .VPNavBar .DocSearch-Button:hover .DocSearch-Button-Placeholder { color: var(--wf-ink); }
+}
+/* Where the nav is narrow (the frame of a doc page) the title leaves no
+   room for the label: the button is the magnifier alone, without a box (as
+   VitePress's own on small screens). The nav's width changes with the
+   frame, hence a container query. */
+.VPNavBar > .wrapper > .container { container: wf-nav / inline-size; }
+@container wf-nav (max-width: 960px) {
+  .VPNavBar .VPNavBarSearch { margin-right: 0; }
+  .VPNavBar .VPNavBarSearch .DocSearch-Button,
+  .VPNavBar .VPNavBarSearch .DocSearch-Button:hover {
+    justify-content: center;
+    width: 32px;
+    padding: 0;
+    border-color: transparent;
+    background: none;
+  }
+  .VPNavBar .VPNavBarSearch .DocSearch-Button .DocSearch-Search-Icon {
+    display: inline-block;
+    margin-right: 0;
+  }
+  .VPNavBar .DocSearch-Button .DocSearch-Button-Placeholder,
+  .VPNavBar .DocSearch-Button .DocSearch-Button-Keys { display: none; }
+}
+
+/* the shortcut as text, [Ctrl+K] ([⌘+K] on a Mac), mono: VitePress's
+   two keys without their boxes, the first one's text (Ctrl / ⌘) is drawn by
+   VitePress in its ::after, which is redrawn here */
+.VPNavBar .DocSearch-Button .DocSearch-Button-Key,
+.VPNavBar .DocSearch-Button .DocSearch-Button-Key + .DocSearch-Button-Key {
+  margin: 0;
+  padding: 0;
+  height: auto;
+  line-height: 1;
+  border: none;
+  border-radius: 0;
+  background: none;
+  font-family: var(--wf-mono);
+  font-size: 0.66rem;
+  color: var(--wf-ink-2);
+}
+.VPNavBar .DocSearch-Button .DocSearch-Button-Key:first-child:after {
+  content: '[Ctrl+';
+  white-space: pre;
+  font-family: var(--wf-mono);
+  font-size: 0.66rem;
+  color: var(--wf-ink-2);
+}
+.mac .VPNavBar .DocSearch-Button .DocSearch-Button-Key:first-child:after { content: '[⌘+'; }
+.VPNavBar .DocSearch-Button .DocSearch-Button-Key + .DocSearch-Button-Key::after { content: ']'; }
+
+/* The box: square, hairlines, no shadow. (VitePress's rules are scoped, one
+   attribute more specific: hence the doubled classes.) --wf-search-pad is
+   the box's padding at the sides: the lines across the whole box (above
+   the keys at the bottom; a site's own, say under filters) run out through
+   it. */
+.VPLocalSearchBox {
+  --vp-local-search-result-border: var(--wf-line);
+  --vp-local-search-result-selected-border: var(--wf-accent);
+  --vp-local-search-highlight-bg: var(--wf-accent-soft);
+  --vp-local-search-highlight-text: var(--wf-accent);
+}
+.VPLocalSearchBox .shell.shell {
+  --wf-search-pad: 12px;
+  padding: 12px var(--wf-search-pad);
+  /* the results run right up to the lines above and below them (their own
+     padding keeps the room) */
+  gap: 0;
+  border: var(--wf-hair) solid var(--wf-line);
+  border-radius: 0;
+  box-shadow: none;
+}
+.VPLocalSearchBox .search-bar.search-bar {
+  border: var(--wf-hair) solid var(--wf-line);
+  border-radius: 0;
+}
+.VPLocalSearchBox .search-bar.search-bar:focus-within { border-color: var(--wf-ink); }
+.VPLocalSearchBox .search-input.search-input { font-size: 0.95rem; }
+
+/* On wider screens the box is a drop panel (drop.css): the nav stays above
+   it, below the nav's bottom rule the page is hatched out, and the box hangs
+   from the rule, rail to rail. A site's own box (a VPLocalSearchBox.vue in
+   its place) can wrap the shell together with a `.wf-rule.wf-drop-rule`
+   right after it, to close it with crosshairs on the rails; it animates
+   that wrapper then (wf-drop-in), not the shell. */
+@media (min-width: 768px) {
+  html:has(.VPLocalSearchBox) .VPNav { z-index: 101; }
+  :root .VPLocalSearchBox.VPLocalSearchBox { top: var(--wf-nav-bottom); }
+  .VPLocalSearchBox .backdrop.backdrop {
+    background: color-mix(in srgb, var(--vp-c-bg) 55%, transparent) var(--wf-hatch) fixed;
+    animation: wf-veil-in 0.2s ease-out;
+  }
+  .VPLocalSearchBox .shell.shell {
+    --wf-search-pad: var(--wf-cell);
+    flex: 1;
+    width: auto;
+    margin: 0 var(--wf-gutter);
+    max-height: calc(100vh - var(--wf-nav-bottom) - 48px);
+    padding: 16px var(--wf-search-pad) 12px;
+    background: var(--vp-c-bg);
+  }
+  .VPLocalSearchBox > .shell { animation: wf-drop-in 0.2s ease-out; }
+  /* the bottom line is the rule's */
+  .VPLocalSearchBox .shell.shell:has(+ .wf-drop-rule) { border-bottom: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .VPLocalSearchBox .backdrop.backdrop,
+  .VPLocalSearchBox > .shell { animation: none; }
+}
+
+/* results: the title on its own, light blue when selected (as a link's
+   hover); its preview in a hairline box, which keeps the page's
+   background */
+.VPLocalSearchBox .results.results {
+  gap: 6px;
+  /* the first and last result, scrolled to the end, keep some room from
+     the lines above and below the list, also when brought into view with
+     the arrow keys */
+  padding-block: 12px;
+  scroll-padding-block: 12px;
+}
+.VPLocalSearchBox .result.result {
+  border: none;
+  border-radius: 0;
+}
+.VPLocalSearchBox .result.result.selected { background: var(--wf-accent-soft); }
+.VPLocalSearchBox .result.result > div {
+  margin: 0;
+  /* room around the title for the selection's background; none below a
+     preview, whose box spans the result and ends where it does */
+  padding: 8px 8px 0;
+}
+.VPLocalSearchBox .result.result > div:not(:has(.excerpt)) { padding-bottom: 8px; }
+.VPLocalSearchBox .excerpt-wrapper.excerpt-wrapper {
+  margin: 8px -8px 0;
+  padding: 8px 16px;
+  border: var(--wf-hair) solid var(--wf-line);
+  background: var(--vp-c-bg);
+}
+/* (a result without text: no empty box) */
+.VPLocalSearchBox .excerpt-wrapper:not(:has(.excerpt)) { display: none; }
+.VPLocalSearchBox .result.selected .excerpt-wrapper { border-color: var(--wf-accent); }
+.VPLocalSearchBox .excerpt.excerpt { margin-top: 0; }
+.VPLocalSearchBox .excerpt .vp-doc > :first-child { margin-top: 0 !important; }
+.VPLocalSearchBox .excerpt .vp-doc > :last-child { margin-bottom: 0 !important; }
+/* (the box ends the preview: no fades) */
+.VPLocalSearchBox .excerpt-gradient-top,
+.VPLocalSearchBox .excerpt-gradient-bottom { display: none; }
+/* the path to a result (page › section) as a kicker, the result itself in
+   the text face */
+.VPLocalSearchBox .titles.titles {
+  align-items: baseline;
+  row-gap: 2px;
+}
+.VPLocalSearchBox .title-icon.title-icon { font-size: 0; }
+.VPLocalSearchBox .title-icon.title-icon::before {
+  content: '//';
+  font-family: var(--wf-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--wf-accent);
+}
+.VPLocalSearchBox .title.title:not(.main) {
+  font-family: var(--wf-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--wf-ink-2);
+}
+.VPLocalSearchBox .title.title:not(.main) .local-search-icon { font-size: 0.72rem; }
+.VPLocalSearchBox .title.main { color: var(--wf-ink); }
+.VPLocalSearchBox .result.selected .title.main { color: var(--wf-accent); }
+.VPLocalSearchBox .titles mark,
+.VPLocalSearchBox .excerpt mark {
+  border-radius: 0;
+  padding: 0 1px;
+}
+.VPLocalSearchBox .excerpt div[class*='language-'] { border-radius: 0 !important; }
+
+/* the keys at the bottom: mono, square, flat; a line across the whole box
+   above them (dimmed are the keys, not the line) */
+.VPLocalSearchBox .search-keyboard-shortcuts.search-keyboard-shortcuts {
+  margin-inline: calc(-1 * var(--wf-search-pad));
+  padding: 12px var(--wf-search-pad) 0;
+  border-top: var(--wf-hair) solid var(--wf-line);
+  opacity: 1;
+  font-family: var(--wf-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--wf-ink-2);
+}
+.VPLocalSearchBox .search-keyboard-shortcuts > span { opacity: 75%; }
+.VPLocalSearchBox .search-keyboard-shortcuts.search-keyboard-shortcuts kbd {
+  border: var(--wf-hair) solid var(--wf-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  text-transform: none;
+}
+
+/* The results' scrollbar: always there, in a gutter of its own right of the
+   results (never over them, also where scrollbars overlay the content: the
+   padding keeps them clear), a rail for the track and a hatched, square
+   thumb. Chromium and Safari draw it from the ::-webkit-scrollbar rules
+   (which also keep it from fading out), Firefox from the standard
+   properties. */
+.VPLocalSearchBox .results.results {
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
+  padding-right: 10px;
+}
+.VPLocalSearchBox .results::-webkit-scrollbar { width: 13px; }
+.VPLocalSearchBox .results::-webkit-scrollbar-track {
+  background: transparent;
+  border-left: var(--wf-hair) solid var(--wf-line);
+}
+.VPLocalSearchBox .results::-webkit-scrollbar-thumb {
+  background: var(--wf-card) var(--wf-hatch);
+  border: var(--wf-hair) solid color-mix(in srgb, var(--wf-ink) 30%, var(--vp-c-bg));
+  border-radius: 0;
+}
+.VPLocalSearchBox .results::-webkit-scrollbar-thumb:hover { border-color: var(--wf-ink); }
+@supports not selector(::-webkit-scrollbar) {
+  .VPLocalSearchBox .results.results {
+    scrollbar-width: auto;
+    scrollbar-color: color-mix(in srgb, var(--wf-ink) 30%, var(--vp-c-bg)) transparent;
+  }
+}

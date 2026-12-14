@@ -10,7 +10,9 @@
    column left of the frame (below 1216px = measure + 2 * (margin + pad)),
    the labels go above their headings. */
 
-:root:has(.wf-doc) {
+/* (a doc page in the content only: not, say, a page's excerpt in the
+   search box) */
+:root:has(.VPContent .wf-doc) {
   --wf-doc-measure: 48rem; /* line length of the text column */
   --wf-doc-margin: 12rem;  /* margin column, outside the left rail */
   --wf-doc-half: 14px;     /* gap between a margin label and the rail */

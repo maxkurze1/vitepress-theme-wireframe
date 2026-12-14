@@ -93,6 +93,19 @@ html:has(.wf-page) .VPNavBar .divider-line {
 /* Below that the nav has no rails: a plain full-width line, no crosshairs
    (frame.css). */
 
+/* The appearance switch stays in the bar down to the burger breakpoint
+   (VitePress shows it from 1280px only and tucks it into the "..." flyout
+   below that). The flyout goes too, unless it holds more (translations,
+   social links), which then drops its own copy of the switch. */
+@media (min-width: 768px) {
+  .VPNavBar .VPNavBarAppearance {
+    display: flex;
+    align-items: center;
+  }
+  .VPNavBar .VPNavBarExtra:not(:has(.translations, .social-links)) { display: none; }
+  .VPNavBar .VPNavBarExtra .group:has(.appearance) { display: none; }
+}
+
 /* nav links: small mono caps, accent when active */
 .VPNavBarMenuLink,
 .VPNavBarMenuGroup .button,

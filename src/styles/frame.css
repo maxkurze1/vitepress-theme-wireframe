@@ -25,6 +25,12 @@
       of a 0-high box with a 1px border (--wf-bleed): paint only, so nothing
       scrolls sideways or gets clipped, and the copies sit on the same row. */
 
+/* The window's scrollbar keeps its room also while scrolling is locked
+   (VitePress's search box, the mobile menu: body { overflow: hidden }):
+   otherwise the page widens by it and the frame jumps sideways under the
+   overlay. */
+html { scrollbar-gutter: stable; }
+
 :root {
   /* the line colour, copied out to the window edges in steps of 600px (no
      rail-to-rail box is narrower than that) up to 4800px on either side */

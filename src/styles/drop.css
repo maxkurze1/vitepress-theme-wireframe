@@ -1,0 +1,51 @@
+/* ---------- drop panel: hung from the nav's bottom rule ----------
+   A panel that opens below the nav (a mega menu, the search box): it hangs
+   from the nav's bottom rule, runs rail to rail and is closed by a rule
+   with crosshairs on the rails; the page below the nav is hatched out.
+
+     <div class="wf-veil" />                 fixed, from --wf-nav-bottom down
+     <div>                                   full window width
+       <div class="wf-drop-panel">...</div>
+       <div class="wf-rule wf-drop-rule" />
+     </div>
+
+   The panel's top row lies on the nav's bottom rule, which is kept above it
+   (crosshairs and all). Opening and closing (and with them the animations
+   below) are the site's. */
+
+:root {
+  /* where the nav's bottom rule is: a drop panel's top */
+  --wf-nav-bottom: calc(var(--vp-layout-top-height, 0px) + var(--vp-nav-height));
+}
+
+/* the nav's bottom rule over a panel hung from it */
+.VPNavBar .divider { position: relative; z-index: 4; }
+
+/* the page hatched out, in the theme's hover hatching */
+.wf-veil {
+  background: color-mix(in srgb, var(--vp-c-bg) 55%, transparent) var(--wf-hatch) fixed;
+}
+
+/* placed with --wf-gutter against the full window width (its parent must
+   span it), so its sides lie on the rails */
+.wf-drop-panel {
+  margin-inline: var(--wf-gutter);
+  max-height: calc(100vh - var(--wf-nav-bottom) - 48px);
+  background: var(--vp-c-bg);
+  border: var(--wf-hair) solid var(--wf-line);
+  /* the bottom line is the rule's */
+  border-bottom: none;
+  border-radius: 0;
+}
+/* the theme's rule (frame.css), placed for a full-width parent (from one
+   crosshair arm left of the left rail to one right of the right rail),
+   without its copies on to the window edges */
+.wf-drop-rule.wf-rule {
+  margin-inline: calc(var(--wf-gutter) - var(--x));
+  box-shadow: none;
+}
+
+/* opening: the veil fades in, the panel comes a little way down out of the
+   nav, fading in */
+@keyframes wf-veil-in { from { opacity: 0; } }
+@keyframes wf-drop-in { from { opacity: 0; transform: translateY(-12px); } }
