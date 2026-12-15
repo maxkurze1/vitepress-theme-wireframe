@@ -172,20 +172,48 @@ A block with `.wf-edges` must not clip its overflow (`overflow: auto/hidden`)
 or those continuations are cut off; `.wf-table` therefore only scrolls
 sideways on the smallest screens, where the rails are the screen edges.
 
-## Tokens
+## Colours
 
-Override in your own CSS, loaded after the theme:
+The theme has no palette of its own: all its colours come from the default
+theme's colour variables (`--vp-c-*`), in light and dark mode, so it works
+with whatever palette a site needs and looks like VitePress's default colours
+until it gets one. Set the palette there, in your own CSS loaded after the
+theme; the wireframe parts and the default theme's parts (sidebar, search,
+custom blocks, buttons) follow it together:
 
 ```css
-:root { --wf-accent: #c8323a; --wf-accent-soft: rgba(200, 50, 58, .1); --wf-accent-3: #c8323a; }
-.dark { --wf-accent: #f26b72; --wf-accent-soft: rgba(242, 107, 114, .12); }
+:root {
+  --vp-c-bg: #ffffff;  --vp-c-bg-alt: #f6f6f7;  --vp-c-bg-soft: #f6f6f7;  --vp-c-bg-elv: #ffffff;
+  --vp-c-text-1: #18181b;  --vp-c-text-2: #71717a;  --vp-c-text-3: #a1a1aa;
+  --vp-c-divider: #e4e4e7;  --vp-c-border: #d4d4d8;  --vp-c-gutter: #e4e4e7;
+  --vp-c-gray-1: #d4d4d8;  --vp-c-gray-2: #e4e4e7;  --vp-c-gray-3: #f4f4f5;  --vp-c-gray-soft: rgba(113, 113, 122, .14);
+  /* accent: links and text (1), hover (2), buttons (3) */
+  --vp-c-brand-1: #b91c1c;  --vp-c-brand-2: #dc2626;  --vp-c-brand-3: #dc2626;  --vp-c-brand-soft: rgba(220, 38, 38, .1);
+  /* states, each as -1, -2, -3, -soft like the brand: --vp-c-red-*, --vp-c-green-*, --vp-c-yellow-*;
+     custom blocks also use --vp-c-indigo-* (note) and --vp-c-purple-* (important) */
+}
+.dark { /* the same variables for dark mode */ }
 ```
 
-Colours: `--wf-accent(-soft, -3)`, `--wf-red(-soft)`, `--wf-green(-soft)`,
-`--wf-gold(-soft)`, `--wf-ink`, `--wf-ink-2`, `--wf-line`, `--wf-line-2`,
-`--wf-card`, `--wf-paper`, `--wf-night(-2)` (`--wf-line` is mixed from
-`--wf-ink` and the page colour; keep it opaque). Geometry: `--wf-max` (outer
-width of the rails, rail to rail), `--wf-margin` (least space outside each
-rail), `--wf-pad`, `--wf-cell`, `--wf-cross`. `--wf-gutter` and `--wf-rail`
-are derived from these.
-Fills: `--wf-hatch`. The default theme's brand colours follow the accent.
+What the wireframe uses each colour for:
+
+| token | from | use |
+|---|---|---|
+| `--wf-accent`, `--wf-accent-soft` | `--vp-c-brand-1`, `--vp-c-brand-soft` | links, active nav items, numbers, focus |
+| `--wf-accent-3`, `--wf-accent-ink` | `--vp-c-brand-3`, `--vp-button-brand-text` | solid accent with text on it (buttons) |
+| `--wf-red`, `--wf-green`, `--wf-gold` (`-soft`) | `--vp-c-red-1`, `--vp-c-green-1`, `--vp-c-yellow-1` (`-soft`) | states (toasts, bands) |
+| `--wf-ink`, `--wf-ink-2` | `--vp-c-text-1`, `--vp-c-text-2` | text, muted text and labels |
+| `--wf-card`, `--wf-paper` | `--vp-c-bg`, `--vp-c-bg-soft` | blocks, raised fills |
+| `--wf-night`, `--wf-night-ink` | `--vp-code-block-bg`, `--vp-code-block-color` | code panels (`.wf-code`) |
+| `--wf-line`, `--wf-line-2` | mixed from `--wf-ink` and the page colour | rules and hairlines (opaque), faint fills |
+
+A token can still be set directly, to colour a wireframe part differently from
+the default theme's (e.g. `--wf-night` for dark code panels on a light page).
+Keep `--wf-line` opaque.
+
+## Tokens
+
+Geometry: `--wf-max` (outer width of the rails, rail to rail), `--wf-margin`
+(least space outside each rail), `--wf-pad`, `--wf-cell`, `--wf-cross`.
+`--wf-gutter` and `--wf-rail` are derived from these.
+Fills: `--wf-hatch` (in the line colour).

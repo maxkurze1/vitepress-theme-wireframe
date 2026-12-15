@@ -26,14 +26,14 @@
 .wf-btn:active:not(:disabled) { transform: translateY(1px); }
 .wf-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .wf-btn.primary { background: var(--wf-ink); border-color: var(--wf-ink); color: var(--wf-card); }
-.wf-btn.primary:hover:not(:disabled) { background: var(--wf-accent); border-color: var(--wf-accent); color: #fff; }
+.wf-btn.primary:hover:not(:disabled) { background: var(--wf-accent); border-color: var(--wf-accent); color: var(--wf-accent-ink); }
 
 .wf-code {
   font-family: var(--wf-mono);
   font-size: 0.82rem;
   line-height: 1.55;
   background: var(--wf-night);
-  color: #e4e4e7;
+  color: var(--wf-night-ink);
   border: 1px solid var(--wf-line);
   border-radius: 0;
   padding: 12px 14px;

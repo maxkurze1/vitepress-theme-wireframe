@@ -1,28 +1,40 @@
 /* Design tokens. Override any of them in your own CSS (loaded after the
-   theme) to restyle the whole site, e.g. --wf-accent for the brand colour. */
+   theme) to restyle the whole site.
+
+   Colour: the theme brings no palette of its own. Every colour token is
+   taken from the default theme's colour variables (--vp-c-*, the ones
+   VitePress documents for restyling a site), in light and dark mode
+   alike, so a site sets its palette once, there, and the wireframe parts
+   and the default theme's parts (sidebar, search, custom blocks, ...)
+   follow it together. Without a palette of the site's own the theme looks
+   like VitePress's default colours. The tokens below only name what the
+   wireframe uses each colour for. */
 
 :root {
   /* accent: links, active nav items, numbers, focus; red stays for errors */
-  --wf-accent: #4c8ac6;
-  --wf-accent-soft: rgba(76, 138, 198, 0.1);
-  /* solid step of the accent with white text on it (buttons) */
-  --wf-accent-3: #4c8ac6;
-  --wf-red: #c8323a;
-  --wf-red-soft: rgba(200, 50, 58, 0.08);
-  --wf-green: #15803d;
-  --wf-green-soft: rgba(21, 128, 61, 0.09);
-  --wf-gold: #b7862a;
-  --wf-gold-soft: rgba(183, 134, 42, 0.12);
-  --wf-night: #0c0c0e;
-  --wf-night-2: #18181b;
+  --wf-accent: var(--vp-c-brand-1);
+  --wf-accent-soft: var(--vp-c-brand-soft);
+  /* solid step of the accent with the button text on it (buttons) */
+  --wf-accent-3: var(--vp-c-brand-3);
+  --wf-accent-ink: var(--vp-button-brand-text);
+  /* states: errors, success, warnings */
+  --wf-red: var(--vp-c-red-1);
+  --wf-red-soft: var(--vp-c-red-soft);
+  --wf-green: var(--vp-c-green-1);
+  --wf-green-soft: var(--vp-c-green-soft);
+  --wf-gold: var(--vp-c-yellow-1);
+  --wf-gold-soft: var(--vp-c-yellow-soft);
+  /* code panels (.wf-code): the colours of the default theme's code blocks */
+  --wf-night: var(--vp-code-block-bg);
+  --wf-night-ink: var(--vp-code-block-color);
   --wf-paper: var(--vp-c-bg-soft);
-  --wf-ink: #18181b;
-  --wf-ink-2: #71717a;
+  --wf-ink: var(--vp-c-text-1);
+  --wf-ink-2: var(--vp-c-text-2);
   /* Lines are OPAQUE (the ink mixed into the page colour), so a line drawn
      twice looks exactly like a line drawn once: blocks may overlap their
      lines instead of having to meet pixel-exactly. --wf-line-2 is a fill. */
   --wf-line: color-mix(in srgb, var(--wf-ink) 12%, var(--vp-c-bg));
-  --wf-line-2: rgba(24, 24, 27, 0.06);
+  --wf-line-2: color-mix(in srgb, var(--wf-ink) 6%, transparent);
   --wf-card: var(--vp-c-bg);
   --wf-mono: var(--vp-font-family-mono);
 
@@ -63,21 +75,8 @@
 }
 
 .dark {
-  /* a lighter step of the blue: readable on the dark page */
-  --wf-accent: #7aaee0;
-  --wf-accent-soft: rgba(122, 174, 224, 0.12);
-  --wf-red: #f26b72;
-  --wf-red-soft: rgba(242, 107, 114, 0.1);
-  --wf-green: #4ade80;
-  --wf-green-soft: rgba(74, 222, 128, 0.09);
-  --wf-gold: #e6b85c;
-  --wf-gold-soft: rgba(230, 184, 92, 0.12);
-  --wf-night: #0c0c0e;
-  --wf-night-2: #141417;
-  --wf-ink: #f4f4f5;
-  --wf-ink-2: #a1a1aa;
+  /* the page is darker: lines a little stronger */
   --wf-line: color-mix(in srgb, var(--wf-ink) 13%, var(--vp-c-bg));
-  --wf-line-2: rgba(244, 244, 245, 0.06);
 }
 
 /* Frame motion. Doc pages narrow the frame (doc.css); on navigating
