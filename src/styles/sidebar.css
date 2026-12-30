@@ -1,0 +1,193 @@
+/* ---------- sidebar ----------
+   On railed pages with a sidebar the sidebar is a column of the frame:
+
+     left rail | sidebar | middle rail | page | right rail
+
+   From 960px (where VitePress shows the sidebar beside the page) the frame
+   widens by the sidebar column (--wf-side), VPContent spans the full width
+   like on pages without sidebar (so its rails are placed as everywhere
+   else), and the page keeps the sidebar column free with its left padding.
+   The sidebar is fixed (it scrolls on its own) and placed with the same
+   --wf-gutter; its side borders are the left and the middle rail. In the
+   nav the title sits over the sidebar column, the middle rail runs on up
+   through the nav, and where it meets the nav's bottom rule and the
+   footer's rule there is a crosshair as on the outer rails.
+   The sidebar column doesn't slide with the frame (it comes and goes with
+   the sidebar anyway): everything on the middle rail is placed with
+   --wf-gutter, not --wf-gutter-anim.
+   Below 960px the sidebar is VitePress's drawer, squared off. */
+
+:root {
+  --wf-side: var(--vp-sidebar-width); /* the sidebar column, rail to rail */
+  --wf-side-pad: 20px;                /* the sidebar's right padding */
+}
+html:has(.wf-page) { --vp-sidebar-bg-color: var(--vp-c-bg); }
+
+/* ---------- the sidebar's look (drawer and column) ---------- */
+
+html:has(.wf-page) .VPSidebar {
+  border-radius: 0;
+  box-shadow: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--wf-line) transparent;
+}
+/* groups: separated by hairlines across the whole column */
+html:has(.wf-page) .VPSidebar .group + .group {
+  margin-inline: calc(-1 * var(--wf-pad)) calc(-1 * var(--wf-side-pad));
+  padding-inline: var(--wf-pad) var(--wf-side-pad);
+  border-top-color: var(--wf-line);
+}
+/* group titles as labels: small mono caps, like the nav links */
+html:has(.wf-page) .VPSidebar .VPSidebarItem.level-0 > .item .text {
+  font-family: var(--wf-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+html:has(.wf-page) .VPSidebar .VPSidebarItem.level-0:not(.is-active) > .item .text {
+  color: var(--wf-ink-2);
+}
+
+/* the page behind the open drawer hatched out, like behind the search box */
+html:has(.wf-page) .VPBackdrop {
+  background: color-mix(in srgb, var(--vp-c-bg) 55%, transparent) var(--wf-hatch) fixed;
+}
+
+@media (max-width: 959px) {
+  html:has(.wf-page) .VPSidebar {
+    padding-inline: var(--wf-pad) var(--wf-side-pad);
+    border-right: var(--wf-hair) solid var(--wf-line);
+  }
+  /* the bar with the drawer's "Menu" button (parked below the nav, nav.css):
+     its button as a label, its bottom line a hairline */
+  html:has(.wf-page) .VPLocalNav { border-bottom-color: var(--wf-line); }
+  html:has(.wf-page) .VPLocalNav .menu {
+    font-family: var(--wf-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+}
+/* where the nav has rails, they run on through that bar and its button
+   lines up with the page's text */
+@media (min-width: 641px) and (max-width: 959px) {
+  html:has(.wf-page) .VPLocalNav::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    inset-inline: var(--wf-gutter);
+    border-inline: var(--wf-hair) solid var(--wf-line);
+    pointer-events: none;
+  }
+  html:has(.wf-page) .VPLocalNav .container { margin-inline: var(--wf-gutter); }
+  html:has(.wf-page) .VPLocalNav .menu { padding-inline: var(--wf-pad); }
+}
+
+/* ---------- the sidebar as a column of the frame ---------- */
+
+@media (min-width: 960px) {
+  /* a doc page: sidebar column + text column (doc.css) */
+  :root:has(.VPContent.has-sidebar .wf-doc) {
+    --wf-max: calc(var(--wf-side) + var(--wf-doc-measure) + 2 * var(--wf-pad));
+  }
+
+  /* VPContent full width (VitePress pads it by the sidebar), the page
+     keeps the sidebar column free */
+  html:has(.wf-page) .VPContent.has-sidebar {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .VPContent.has-sidebar .wf-page {
+    padding-left: calc(var(--wf-side) + var(--wf-pad));
+  }
+
+  html:has(.wf-page) .VPSidebar {
+    left: var(--wf-gutter);
+    width: var(--wf-side);
+    padding: var(--vp-nav-height) var(--wf-side-pad) 96px var(--wf-pad);
+    border-inline: var(--wf-hair) solid var(--wf-line);
+  }
+  html:has(.wf-page) .VPSidebar .group { width: auto; }
+  html:has(.wf-page) .VPSidebar .curtain {
+    margin-inline: calc(-1 * var(--wf-pad)) calc(-1 * var(--wf-side-pad));
+  }
+
+  /* No margin column left of the text: the sidebar is there. The section
+     numbers go above their headings (as on narrow windows, doc.css). */
+  .VPContent.has-sidebar .wf-doc > h2::before {
+    position: static;
+    display: block;
+    width: auto;
+    margin-bottom: 6px;
+    text-align: left;
+    line-height: inherit;
+  }
+
+  /* nav: the title over the sidebar column, the links over the page */
+  html:has(.wf-page) .VPNavBar.has-sidebar .title {
+    position: static;
+    width: calc(var(--wf-side) - var(--wf-pad));
+    padding: 0;
+  }
+  html:has(.wf-page) .VPNavBar.has-sidebar .content {
+    padding-left: var(--wf-pad);
+    padding-right: 0;
+  }
+  html:has(.wf-page) .VPNavBarTitle.has-sidebar .title { border-bottom-color: transparent; }
+  html:has(.wf-page) .VPNavBar.has-sidebar .divider { padding-left: 0; }
+
+  /* the middle rail up through the nav, down to its bottom rule */
+  html:has(.wf-page) .VPNavBar.has-sidebar::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: var(--wf-gutter);
+    width: var(--wf-side);
+    height: var(--vp-nav-height);
+    border-right: var(--wf-hair) solid var(--wf-line);
+    pointer-events: none;
+  }
+
+  /* Crosshairs on the middle rail, on the nav's bottom rule and on the
+     footer's rule. Both rules lie on the top row of their box (.divider,
+     .wf-footer-inner). ::before is the vertical arm: a box from the left
+     rail to the middle rail, one crosshair tall, whose right border is on
+     the middle rail's own pixel column. ::after is the horizontal arm,
+     anchored from the right so that it is centred on that column. */
+  html:has(.wf-page) .VPNavBar.has-sidebar .divider::before,
+  html:has(.wf-page) .VPNavBar.has-sidebar .divider::after,
+  html:has(.VPContent.has-sidebar .wf-page) .wf-footer-row::before,
+  html:has(.VPContent.has-sidebar .wf-page) .wf-footer-row::after {
+    content: '';
+    position: absolute;
+    z-index: 2;
+    pointer-events: none;
+  }
+  html:has(.wf-page) .VPNavBar.has-sidebar .divider::before,
+  html:has(.VPContent.has-sidebar .wf-page) .wf-footer-row::before {
+    top: calc(-1 * var(--wf-cross-arm));
+    width: var(--wf-side);
+    height: var(--wf-cross);
+    border-right: var(--wf-hair) solid var(--wf-ink-2);
+  }
+  html:has(.wf-page) .VPNavBar.has-sidebar .divider::after,
+  html:has(.VPContent.has-sidebar .wf-page) .wf-footer-row::after {
+    top: 0;
+    width: var(--wf-cross);
+    height: 0;
+    border-top: var(--wf-hair) solid var(--wf-ink-2);
+  }
+  /* (the divider spans the full width; the footer row's box is
+     .wf-footer-inner, from rail to rail) */
+  html:has(.wf-page) .VPNavBar.has-sidebar .divider::before { left: var(--wf-gutter); }
+  html:has(.wf-page) .VPNavBar.has-sidebar .divider::after {
+    right: calc(100% - var(--wf-gutter) - var(--wf-side) - var(--wf-cross-arm));
+  }
+  html:has(.VPContent.has-sidebar .wf-page) .wf-footer-row::before { left: 0; }
+  html:has(.VPContent.has-sidebar .wf-page) .wf-footer-row::after {
+    right: calc(100% - var(--wf-side) - var(--wf-cross-arm));
+  }
+}

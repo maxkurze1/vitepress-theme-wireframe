@@ -58,32 +58,26 @@ html { scrollbar-gutter: stable; }
    block and a rail. They belong to VPContent, which stays while the pages
    inside it change, so they can slide with the rest of the frame (tokens.css,
    "Frame motion"); .wf-page is a new box on every page. VPContent is the
-   full width, so --wf-gutter places them on the page's edges.
-   With a sidebar VPContent is not the full width: there the page draws its
-   own rails, which don't slide. */
-.VPContent:not(.has-sidebar) { position: relative; }
-.VPContent:not(.has-sidebar)::before,
-.VPContent.has-sidebar .wf-page::before {
+   full width (also with a sidebar: sidebar.css), so --wf-gutter places them
+   on the page's edges. */
+.VPContent { position: relative; }
+.VPContent::before {
   content: '';
   position: absolute;
   z-index: 1;
   inset: 0;
+  inset-inline: var(--wf-gutter-anim);
   border-inline: var(--wf-hair) solid transparent;
   pointer-events: none;
 }
-.VPContent:not(.has-sidebar)::before {
-  inset-inline: var(--wf-gutter-anim);
-}
 /* (always there, coloured only on railed pages: a box that came and went
    between pages would start each page without a position to slide from) */
-.VPContent:not(.has-sidebar):has(.wf-page)::before,
-.VPContent.has-sidebar .wf-page::before { border-color: var(--wf-line); }
+.VPContent:has(.wf-page)::before { border-color: var(--wf-line); }
 
 @media (max-width: 640px) {
   .wf-page { padding-top: 24px; padding-bottom: 60px; }
   /* the rails would sit on the screen edges: none, and no crosshairs */
-  .VPContent::before,
-  .VPContent .wf-page::before { display: none; }
+  .VPContent::before { display: none; }
 }
 
 /* ---------- frame motion ----------
@@ -92,7 +86,7 @@ html { scrollbar-gutter: stable; }
    --wf-gutter-anim from it, the same formula as --wf-gutter. (Defined on
    :root, its var() would be resolved there, against :root's copy.) Use
    --wf-gutter-anim only on these boxes, where 100% is the full width. */
-.VPContent:not(.has-sidebar)::before,
+.VPContent::before,
 .VPNavBar::after,
 .VPNavBar > .wrapper > .container,
 .VPNavBar .divider-line,
@@ -102,7 +96,7 @@ html { scrollbar-gutter: stable; }
   transition: var(--wf-motion);
 }
 @supports (width: round(down, 1px, 1px)) {
-  .VPContent:not(.has-sidebar)::before,
+  .VPContent::before,
   .VPNavBar::after,
   .VPNavBar > .wrapper > .container,
   .VPNavBar .divider-line,

@@ -41,7 +41,11 @@ export default defineConfig(withWireframe({
   (`--wf-doc-margin`); every top-level `##` opens a numbered section, its
   number in the margin,
   and an optional `kicker:` in the frontmatter is shown above the title.
-  Pages with a `layout:` of their own are left alone;
+  Pages with a `layout:` of their own are left alone.
+  With a `themeConfig.sidebar` the sidebar becomes a column of the frame
+  (`--wf-side`, from 960px): left rail, sidebar, a middle rail, the page,
+  right rail. The nav's title sits over the sidebar column, and the section
+  numbers go above their headings (`src/styles/sidebar.css`);
 - `vite.ssr.noExternal` for this package (it ships `.ts` / `.vue` sources);
 - `vite.resolve.dedupe` for its peers, so a linked checkout uses the site's
   `vue` / `vitepress` / `gsap`.
